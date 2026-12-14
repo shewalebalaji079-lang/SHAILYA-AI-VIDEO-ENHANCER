@@ -29,7 +29,7 @@ jobs:
 
       - name: Locate Android project
         run: |
-          PROJECT=$(find source -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          PROJECT=$(find source \( -name settings.gradle -o -name settings.gradle.kts \) -type f | head -n 1)
           test -n "$PROJECT"
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
@@ -54,4 +54,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SHAILYA-AI-VIDEO-ENHANCER-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          path: source/app/build/outputs/apk/debug/app-debug.apk
