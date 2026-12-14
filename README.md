@@ -27,36 +27,31 @@ jobs:
           mkdir source
           unzip -q "$ZIP" -d source
 
-      - name: Fix Gradle files
+      - name: Locate Android project
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          root = Path("source")
-          for p in root.rglob("*"):
-              if p.is_file() and (
-                  p.name.endswith(".gradle") or
-                  p.name == "gradle.properties"
-              ):
-                  s = p.read_text()
-                  p.write_text(s.replace("\\n", "\n"))
-          PY
+          PROJECT=$(find source -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          test -n "$PROJECT"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+
+      - name: Fix Gradle properties
+        run: |
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8' \
+            'android.useAndroidX=true' \
+            > "$PROJECT_DIR/gradle.properties"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      
-      - name: Fix Gradle properties
+      - name: Compile Android APK
         run: |
-          printf '%s\n' \
-            'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8' \
-            'android.useAndroidX=true' \
-            > source/gradle.properties
-
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SHAILYA-AI-VIDEO-ENHANCER-APK
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
