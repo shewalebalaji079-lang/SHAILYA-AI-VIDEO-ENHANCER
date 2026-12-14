@@ -46,10 +46,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      
+      - name: Fix Gradle properties
         run: |
-          cd source
-          gradle assembleDebug
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8' \
+            'android.useAndroidX=true' \
+            > source/gradle.properties
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
